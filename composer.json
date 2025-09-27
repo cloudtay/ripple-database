@@ -1,0 +1,24 @@
+{
+  "name": "cloudtay/ripple-database",
+  "autoload": {
+    "psr-4": {
+      "Ripple\\Database\\": "src/"
+    }
+  },
+  "authors": [
+    {
+      "name": "cclilshy",
+      "email": "jingnigg@gmail.com"
+    }
+  ],
+  "license": "MIT",
+  "require": {
+    "ext-pdo": "*",
+    "ext-openssl": "*",
+    "cloudtay/ripple-kernel": "^1.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^9.6",
+    "friendsofphp/php-cs-fixer": "^3.87"
+  }
+}

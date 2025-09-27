@@ -1,0 +1,11 @@
+.idea
+ripple-database.iml
+
+/debug/
+/logs/
+/vendor/
+
+composer.lock
+
+.php-cs-fixer.cache
+.phpunit*
