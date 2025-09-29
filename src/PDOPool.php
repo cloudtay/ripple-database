@@ -14,7 +14,6 @@ namespace Ripple\Database;
 
 use PDO as PDOAlias;
 use PDOStatement as PDOStatementAlias;
-use PHPUnit\Framework\MockObject\InvalidMethodNameException;
 use SplObjectStorage;
 use Exception;
 use RuntimeException;
@@ -23,6 +22,9 @@ use Throwable;
 
 use function count;
 use function time;
+use function intval;
+use function is_numeric;
+use function strlen;
 
 /**
  * PDO连接池
@@ -468,14 +470,46 @@ class PDOPool extends PDOAlias
     }
 
     /**
-     * 引号转义（已废弃）
-     * @param string $string 要转义的字符串
-     * @param int $type 参数类型
-     * @return string|false 转义后的字符串或false
+     * @param mixed $string
+     * @param int $type
+     * @return string|false
      */
-    public function quote(string $string, int $type = PDOAlias::PARAM_STR): string|false
+    public function quote(mixed $string, int $type = PDOAlias::PARAM_STR): string|false
     {
-        throw new InvalidMethodNameException('Method quote() is not supported.');
+        switch ($type) {
+            case PDOAlias::PARAM_NULL:
+                return 'NULL';
+            case PDOAlias::PARAM_INT:
+                if (is_numeric($string)) {
+                    return (string)intval($string);
+                }
+                return false;
+            case PDOAlias::PARAM_BOOL:
+                return $string ? '1' : '0';
+            case PDOAlias::PARAM_STR:
+            default:
+                $escaped = '';
+                $len = strlen($string);
+                for ($i = 0; $i < $len; $i++) {
+                    $c = $string[$i];
+                    if ($c === "\0") {
+                        $escaped .= '\\0';
+                    } elseif ($c === "\n") {
+                        $escaped .= '\\n';
+                    } elseif ($c === "\r") {
+                        $escaped .= '\\r';
+                    } elseif ($c === '\\') {
+                        $escaped .= '\\\\';
+                    } elseif ($c === '\'') {
+                        $escaped .= '\\\'';
+                    } elseif ($c === '"') {
+                        $escaped .= '\\"';
+                    } else {
+                        $escaped .= $c;
+                    }
+                }
+                return "'$escaped'";
+        }
     }
 
     /**

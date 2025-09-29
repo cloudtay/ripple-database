@@ -14,12 +14,14 @@ namespace Ripple\Database;
 
 use PDO as PDOAlias;
 use PDOStatement as PDOStatementAlias;
-use PHPUnit\Framework\MockObject\InvalidMethodNameException;
 use Ripple\Database\Interface\ClientInterface;
 use Ripple\Database\MySQL\Client;
 use InvalidArgumentException;
 
 use function strtolower;
+use function intval;
+use function is_numeric;
+use function strlen;
 
 /**
  * @override PDO
@@ -49,6 +51,7 @@ class PDO extends PDOAlias
             'mysql' => new Client($this->dsn, $this->username, $this->password, $this->options),
             default => throw new InvalidArgumentException()
         };
+        $this->client->query("SET sql_mode='ANSI_QUOTES';");
     }
 
     /**
@@ -187,15 +190,46 @@ class PDO extends PDOAlias
     }
 
     /**
-     * 引号转义
-     * @param string $string
+     * @param mixed $string
      * @param int $type
      * @return string|false
-     * @deprecated
      */
-    public function quote(string $string, int $type = PDOAlias::PARAM_STR): string|false
+    public function quote(mixed $string, int $type = PDOAlias::PARAM_STR): string|false
     {
-        throw new InvalidMethodNameException('Method quote() is not supported.');
+        switch ($type) {
+            case PDOAlias::PARAM_NULL:
+                return 'NULL';
+            case PDOAlias::PARAM_INT:
+                if (is_numeric($string)) {
+                    return (string)intval($string);
+                }
+                return false;
+            case PDOAlias::PARAM_BOOL:
+                return $string ? '1' : '0';
+            case PDOAlias::PARAM_STR:
+            default:
+                $escaped = '';
+                $len = strlen($string);
+                for ($i = 0; $i < $len; $i++) {
+                    $c = $string[$i];
+                    if ($c === "\0") {
+                        $escaped .= '\\0';
+                    } elseif ($c === "\n") {
+                        $escaped .= '\\n';
+                    } elseif ($c === "\r") {
+                        $escaped .= '\\r';
+                    } elseif ($c === '\\') {
+                        $escaped .= '\\\\';
+                    } elseif ($c === '\'') {
+                        $escaped .= '\\\'';
+                    } elseif ($c === '"') {
+                        $escaped .= '\\"';
+                    } else {
+                        $escaped .= $c;
+                    }
+                }
+                return "'$escaped'";
+        }
     }
 
     /**

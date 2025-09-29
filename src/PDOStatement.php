@@ -32,7 +32,7 @@ class PDOStatement extends PDOStatementAlias
      * @param StatementInterface $statement
      * @param array|null $options
      */
-    public function __construct(private readonly StatementInterface $statement, private readonly ?array $options = [])
+    public function __construct(private readonly StatementInterface $statement, private ?array $options = [])
     {
     }
 
@@ -58,7 +58,7 @@ class PDOStatement extends PDOStatementAlias
         int      $cursorOrientation = PDO::FETCH_ORI_NEXT,
         int      $cursorOffset = 0
     ): array|object|null {
-        $mode ??= $this->options[PDO::ATTR_DEFAULT_FETCH_MODE] ?? PDO::FETCH_BOTH;
+        $mode = $this->options[PDO::ATTR_DEFAULT_FETCH_MODE] ?? PDO::FETCH_BOTH;
 
         return match ($mode) {
             PDO::FETCH_ASSOC => $this->statement->fetch(AbstractResultSet::ASSOC_ARRAY),
@@ -76,7 +76,7 @@ class PDOStatement extends PDOStatementAlias
      */
     public function fetchAll(int $mode = PDO::FETCH_BOTH, mixed ...$args): array
     {
-        $mode ??= $this->options[PDO::ATTR_DEFAULT_FETCH_MODE] ?? PDO::FETCH_BOTH;
+        $mode = $this->options[PDO::ATTR_DEFAULT_FETCH_MODE] ?? PDO::FETCH_BOTH;
 
         return match ($mode) {
             PDO::FETCH_ASSOC => $this->statement->fetchAll(AbstractResultSet::ASSOC_ARRAY),
@@ -145,21 +145,30 @@ class PDOStatement extends PDOStatementAlias
         }
 
         $flags = array_filter([
-            'not_null'    => $col['flags'] & 1,
+            'not_null' => $col['flags'] & 1,
             'primary_key' => $col['flags'] & 2,
         ]);
 
         return [
-            'name'        => $col['name'],
-            'table'       => $col['table'] ?? '',
-            'len'         => $col['columnLength'] ?? 0,
-            'precision'   => $col['decimals'] ?? 0,
+            'name' => $col['name'],
+            'table' => $col['table'] ?? '',
+            'len' => $col['columnLength'] ?? 0,
+            'precision' => $col['decimals'] ?? 0,
             'native_type' => $col['type']->name,
-            'flags'       => array_keys($flags),
-            'pdo_type'    => match ($col['type']->name) {
+            'flags' => array_keys($flags),
+            'pdo_type' => match ($col['type']->name) {
                 'LONGLONG' => PDO::PARAM_INT,
-                default    => PDO::PARAM_STR,
+                default => PDO::PARAM_STR,
             },
         ];
+    }
+
+    /**
+     * @inheritDoc..$args
+     * @return void
+     */
+    public function setFetchMode($mode, ...$args): void
+    {
+        $this->options[PDO::ATTR_DEFAULT_FETCH_MODE] = $mode;
     }
 }

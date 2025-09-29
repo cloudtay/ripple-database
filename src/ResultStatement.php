@@ -40,7 +40,7 @@ class ResultStatement extends PDOStatementAlias
         int      $cursorOrientation = PDO::FETCH_ORI_NEXT,
         int      $cursorOffset = 0
     ): array|object|null {
-        $mode ??= $this->options[PDO::ATTR_DEFAULT_FETCH_MODE] ?? PDO::FETCH_BOTH;
+        $mode = $this->options[PDO::ATTR_DEFAULT_FETCH_MODE] ?? PDO::FETCH_BOTH;
 
         return match ($mode) {
             PDO::FETCH_ASSOC => $this->resultSet->fetch(AbstractResultSet::ASSOC_ARRAY),
@@ -58,7 +58,7 @@ class ResultStatement extends PDOStatementAlias
      */
     public function fetchAll(int $mode = PDO::FETCH_BOTH, mixed ...$args): array
     {
-        $mode ??= $this->options[PDO::ATTR_DEFAULT_FETCH_MODE] ?? PDO::FETCH_BOTH;
+        $mode = $this->options[PDO::ATTR_DEFAULT_FETCH_MODE] ?? PDO::FETCH_BOTH;
 
         return match ($mode) {
             PDO::FETCH_ASSOC => $this->resultSet->fetchAll(AbstractResultSet::ASSOC_ARRAY),
