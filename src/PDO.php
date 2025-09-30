@@ -31,7 +31,7 @@ class PDO extends PDOAlias
     /**
      * @var ClientInterface 数据库客户端
      */
-    private readonly ClientInterface $client;
+    public readonly ClientInterface $client;
 
     /**
      * PDO 构造
@@ -41,10 +41,10 @@ class PDO extends PDOAlias
      * @param array|null $options
      */
     public function __construct(
-        private readonly string  $dsn,
-        private readonly ?string $username = null,
-        private readonly ?string $password = null,
-        private ?array           $options = null
+        public readonly string  $dsn,
+        public readonly ?string $username = null,
+        public readonly ?string $password = null,
+        public ?array           $options = []
     ) {
         $config = Config::formString($this->dsn, $this->username, $this->password);
         $this->client = match (strtolower($config->driver)) {
@@ -70,7 +70,7 @@ class PDO extends PDOAlias
      */
     public function prepare(string $query, array $options = []): PDOStatementAlias|false
     {
-        return new PDOStatement($this->client->prepare($query), $this->options);
+        return new PDOStatement($query, fn () => $this);
     }
 
     /**
@@ -82,7 +82,7 @@ class PDO extends PDOAlias
      */
     public function query(string $query, ?int $fetchMode = null, ...$fetchModeArgs): PDOStatementAlias
     {
-        return new ResultStatement($this->client->query($query), $this->options);
+        return new PDOStatement($query, fn () => $this, $this->client->query($query));
     }
 
     /**
@@ -208,6 +208,7 @@ class PDO extends PDOAlias
                 return $string ? '1' : '0';
             case PDOAlias::PARAM_STR:
             default:
+                $string = (string)$string;
                 $escaped = '';
                 $len = strlen($string);
                 for ($i = 0; $i < $len; $i++) {
@@ -228,6 +229,7 @@ class PDO extends PDOAlias
                         $escaped .= $c;
                     }
                 }
+
                 return "'$escaped'";
         }
     }

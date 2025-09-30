@@ -488,6 +488,7 @@ class PDOPool extends PDOAlias
                 return $string ? '1' : '0';
             case PDOAlias::PARAM_STR:
             default:
+                $string = (string)$string;
                 $escaped = '';
                 $len = strlen($string);
                 for ($i = 0; $i < $len; $i++) {

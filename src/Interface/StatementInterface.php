@@ -19,4 +19,9 @@ interface StatementInterface
      * @return static
      */
     public function execute(array $params = []): static;
+
+    /**
+     * @return void
+     */
+    public function close(): void;
 }

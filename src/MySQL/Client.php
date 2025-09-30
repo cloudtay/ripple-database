@@ -768,12 +768,12 @@ class Client implements ClientInterface
      * 一次完整请求流程
      * @param string $command
      * @param string $query 要发送的数据包
-     * @param BufferInterface $heap 数据堆, 用于存储响应结果
-     * @return ResultSet 服务器响应结果
+     * @param ?BufferInterface $heap 数据堆, 用于存储响应结果
+     * @return ?ResultSet 服务器响应结果
      * @throws ConnectionException
      * @throws MySQLException
      */
-    public function request(string $command, string $query, BufferInterface $heap): ResultSet
+    public function request(string $command, string $query, ?BufferInterface $heap = null): ?ResultSet
     {
         try {
             // 获得唯一所
@@ -785,7 +785,7 @@ class Client implements ClientInterface
             // 发送数据包
             $this->connection->send("{$command}{$query}");
 
-            while (1) {
+            while ($heap) {
                 try {
                     $payload = $this->connection->waitPayload();
                 } catch (Throwable $e) {
@@ -814,7 +814,7 @@ class Client implements ClientInterface
                 }
             }
 
-            return new ResultSet($heap);
+            return $heap ? new ResultSet($heap) : null;
         } finally {
             $this->mutex->unlock();
         }

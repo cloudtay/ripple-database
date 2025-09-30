@@ -36,6 +36,7 @@ use function array_key_exists;
 use function is_string;
 use function preg_replace_callback;
 use function is_int;
+use function pack;
 
 class Statement implements BufferInterface, StatementInterface
 {
@@ -75,14 +76,14 @@ class Statement implements BufferInterface, StatementInterface
     protected OkPacket $okPacket;
 
     /**
-     * @var ?Binary
-     */
-    protected ?Binary $resultSet;
-
-    /**
      * @var array
      */
     private array $placeholders = [];
+
+    /**
+     * @var ?Binary
+     */
+    public ?Binary $resultSet;
 
     /**
      * @param string $sql
@@ -251,7 +252,7 @@ class Statement implements BufferInterface, StatementInterface
                 }
 
                 $correctType = Type::fromValue($value) ?: $this->params[$key]->type;
-                $header .=  Encode::FixedLengthInteger($correctType->value, 2);
+                $header .= Encode::FixedLengthInteger($correctType->value, 2);
                 $body .= ProtocolBinary::encode($value, $correctType);
             }
 
@@ -265,6 +266,14 @@ class Statement implements BufferInterface, StatementInterface
         $this->complete = false;
         $this->connection->request("\x17", $packetString, $this);
         return $this;
+    }
+
+    /**
+     * @return void
+     */
+    public function close(): void
+    {
+        $this->connection->request("\x19", pack('V', $this->statementOk->stmtId));
     }
 
     /**
