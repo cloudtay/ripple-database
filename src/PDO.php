@@ -251,7 +251,7 @@ class PDO extends PDOAlias
      * @param array|null $options
      * @return static
      */
-    public static function connect(string $dsn, ?string $username = null, ?string $password = null, ?array $options = null): static
+    public static function connect(string $dsn, ?string $username = null, ?string $password = null, ?array $options = []): static
     {
         return new static($dsn, $username, $password, $options);
     }

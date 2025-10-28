@@ -91,7 +91,7 @@ class PDOPool extends PDOAlias
         private readonly string  $dsn,
         private readonly ?string $username = null,
         private readonly ?string $password = null,
-        private ?array           $options = null
+        private ?array           $options = []
     ) {
         $options = $options ?? [];
 
@@ -530,7 +530,7 @@ class PDOPool extends PDOAlias
      * @param array|null $options PDO选项, 包含连接池配置
      * @return static 连接池实例
      */
-    public static function connect(string $dsn, ?string $username = null, ?string $password = null, ?array $options = null): static
+    public static function connect(string $dsn, ?string $username = null, ?string $password = null, ?array $options = []): static
     {
         return new static($dsn, $username, $password, $options);
     }
